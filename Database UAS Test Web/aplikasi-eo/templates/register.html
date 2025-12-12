@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Pendaftaran Klien</title>
+    <style>
+        /* CSS untuk Fade-In dan Desain Bersih */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #e6f7ff; 
+            margin: 0; 
+            padding: 20px; 
+            animation: fadeIn 1s ease-out;
+        }
+        .header { background-color: #004d99; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { max-width: 850px; margin: 40px auto; background: white; padding: 30px 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h2 { color: #004d99; border-bottom: 3px solid #007bff; padding-bottom: 10px; margin-bottom: 30px; text-align: center; font-weight: 700; }
+        .form-section { border: 1px solid #b3e0ff; padding: 20px; border-radius: 10px; margin-bottom: 25px; background-color: #f7fcff; }
+        .form-section h3 { color: #007bff; margin-top: 0; font-weight: 600; font-size: 1.2em; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #333; }
+        input[type="text"], input[type="date"], select { 
+            width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; transition: border-color 0.3s; 
+        }
+        input:focus, select:focus { border-color: #007bff; box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); outline: none; }
+        .error { color: #d9534f; font-weight: bold; padding: 12px; background: #f2dede; border: 1px solid #ebccd1; border-radius: 8px; margin-bottom: 20px; }
+        .submit-btn { background-color: #28a745; color: white; padding: 15px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; width: 100%; transition: background-color 0.3s; }
+        .submit-btn:hover { background-color: #1e7e34; }
+        .radio-group label { display: inline-block; margin-right: 25px; font-weight: normal; }
+        .back-link { color: #007bff; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: block; }
+        
+        /* Gaya Checkbox Vendor */
+        .vendor-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            background-color: white;
+        }
+        .vendor-item {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .vendor-item:hover {
+            background-color: #f0f8ff;
+        }
+        .vendor-item input[type="checkbox"] {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 20px;">SWASTIKA EVENT ORGANIZER</h1>
+        <a href="{{ url_for('logout') }}" style="color: white; text-decoration: none; font-weight: bold;">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+        <h2>Pendaftaran Klien</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">⬅️ Ke Dashboard Admin</a>
+        
+        {% if error %}
+            <p class="error">⚠️ {{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-section">
+                <h3>Detail Dasar Klien</h3>
+                <div class="form-group">
+                    <label for="klien_nama">Nama Lengkap Klien:</label>
+                    <input type="text" id="klien_nama" name="klien_nama" required>
+                </div>
+                <div class="form-group">
+                    <label for="event_date">Tanggal Event:</label>
+                    <input type="date" id="event_date" name="event_date" required>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>Pilihan Layanan & Vendor</h3>
+                <div class="form-group">
+                    <label for="event_id">Jenis Event:</label>
+                    <select id="event_id" name="event_id" required>
+                        {% for event in events %}
+                            <option value="{{ event.event_id }}">{{ event.jenis_event }} ({{ event.event_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="package_id">Pilih Paket:</label>
+                    <select id="package_id" name="package_id" required>
+                        {% for package in packages %}
+                            <option value="{{ package.package_id }}">{{ package.jenis_package }} ({{ package.package_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Pilih Vendor:</label>
+                    <div class="vendor-selection">
+                        {% for vendor in vendors %}
+                            <label class="vendor-item">
+                                <input type="checkbox" name="vendors" value="{{ vendor.vendor_id }}">
+                                <span>[{{ vendor.vendor_kategori }}] {{ vendor.vendor_nama }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <small style="color: #666; margin-top: 5px;">*PIC Koordinator Proyek otomatis ditetapkan dari Vendor yang dipilih pertama.</small>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Opsi Pembayaran</h3>
+                <div class="form-group radio-group">
+                    <label>Pilih Opsi DP:</label>
+                    <input type="radio" id="pay_a" name="payment_choice" value="A" checked> 
+                    <label for="pay_a">UNPAID (Rp0)</label>
+                    
+                    <input type="radio" id="pay_b" name="payment_choice" value="B"> 
+                    <label for="pay_b">PARTIALLY PAID (DP 50%)</label>
+                    
+                    <input type="radio" id="pay_c" name="payment_choice" value="C"> 
+                    <label for="pay_c">FULLY PAID (Lunas 100%)</label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">PROSES BOOKING</button>
+        </form>
+    </div>
+</body>
+</html>

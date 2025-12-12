@@ -1,0 +1,9 @@
+{
+"editor.wordWrap": "on",
+"C_Cpp.default.compilerPath": "c:\\Users\\ASUS\\Desktop\\Profil Wahyu\\cpp\\pertemuan1.cpp",
+"C_Cpp.errorSquiggles": "disabled",
+"files.associations": {
+    "iostream": "cpp",
+    "ostream": "cpp"
+}
+}

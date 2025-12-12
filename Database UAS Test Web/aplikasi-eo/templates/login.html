@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <title>Login EO Swastika</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #007bff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-box { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 350px; text-align: center; }
+        h2 { color: #333; margin-bottom: 25px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn-login { background-color: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; transition: background-color 0.3s; }
+        .btn-login:hover { background-color: #1e7e34; }
+        .error { color: #d9534f; margin-bottom: 15px; font-weight: bold; }
+        .info { font-size: 12px; margin-top: 15px; color: #777; text-align: left;}
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>LOGIN SISTEM EO</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" class="btn-login">Masuk</button>
+        </form>
+
+        <div class="info">
+            <p>Akses Admin: **admin / admin123**</p>
+            <p>Akses User: **user / user123**</p>
+        </div>
+    </div>
+</body>
+</html>

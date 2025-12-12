@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <title>Menu Teknis Lanjut</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { padding: 40px; max-width: 900px; margin: 30px auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); }
+        h2 { color: #007bff; margin-bottom: 20px; border-bottom: 1px solid #007bff; padding-bottom: 10px; }
+        .test-card { border: 1px solid #e0e0e0; padding: 20px; margin-bottom: 20px; border-radius: 8px; background-color: #f9f9f9; }
+        .btn-test { background-color: #ff9800; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s; font-weight: bold; }
+        .btn-test:hover { background-color: #e68900; }
+        pre { background-color: #333; color: #e8e8e8; padding: 15px; border-radius: 5px; overflow-x: auto; margin-top: 15px; white-space: pre-wrap; font-size: 14px; }
+        .back-link { background-color: #6c757d; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; display: inline-block; margin-bottom: 15px; transition: background-color 0.2s; }
+        .result-box { margin-top: 25px; padding: 15px; border-radius: 8px; border: 1px solid #007bff; background-color: #e6f7ff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 20px;">Menu Teknis (Uji SP/Trigger/View)</h1>
+        <a href="{{ url_for('logout') }}" style="color: #ffdddd; text-decoration: none; font-weight: bold; padding: 8px 15px; border: 1px solid #ffdddd; border-radius: 5px;">🚪 Logout</a>
+    </div>
+    
+    <div class="container">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">⬅️ Kembali ke Dashboard</a>
+        <h2>Uji Coba Fungsionalitas Database Tingkat Lanjut</h2>
+
+        <p>Hasil transaksi akan muncul di bawah ini (Output dari Python).</p>
+        
+        <form method="POST">
+            <div class="test-card">
+                <h4>Uji UoW: INSERT Multi-Tabel (Logika CREATE Manual)</h4>
+                <p>Membuat booking dummy untuk menguji mekanisme transaksi atomik (CREATE/COMMIT).</p>
+                <input type="hidden" name="test_type" value="UOW_CREATE">
+                <button type="submit" class="btn-test">Jalankan Uji CREATE</button>
+            </div>
+
+            <div class="test-card">
+                <h4>Uji Akses View/Function/Trigger</h4>
+                <p>Mengeksekusi query kompleks untuk menguji fungsionalitas database (READ/SELECT).</p>
+                <input type="hidden" name="test_type" value="ADVANCED">
+                <button type="submit" class="btn-test">Jalankan Uji ADVANCED</button>
+            </div>
+        </form>
+
+        {% if output %}
+            <div class="result-box">
+                <h3>Hasil Uji Coba:</h3>
+                <pre>{{ output }}</pre>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <title>Manajemen Booking</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        h2 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #e9ecef; color: #333; font-weight: 600; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        .back-link { background-color: #6c757d; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; margin-right: 15px; }
+        .status-paid { color: green; font-weight: bold; }
+        .status-partial { color: orange; font-weight: bold; }
+        .status-unpaid { color: red; font-weight: bold; }
+        .action-group select, .action-group button { margin-right: 5px; padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; }
+        .btn-delete { background-color: #dc3545; color: white; border: none; }
+        .btn-update { background-color: #007bff; color: white; border: none; }
+        .status-msg { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #c3e6cb;}
+        .staf-cell { font-size: 0.9em; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 24px;">📅 Manajemen Data Booking (CRUD)</h1>
+        <a href="{{ url_for('logout') }}" style="color: #ffdddd; text-decoration: none; font-weight: bold; padding: 8px 15px; border: 1px solid #ffdddd; border-radius: 5px;">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">⬅️ Kembali ke Dashboard</a>
+
+        {% if status_msg %}<p class="status-msg">{{ status_msg }}</p>{% endif %}
+
+        <h2>Semua Data Booking ({{ bookings|length }} Total Records)</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Booking</th>
+                    <th>Nama Klien</th>
+                    <th>Tanggal Event</th>
+                    <th>Lokasi Acara</th> 
+                    <th>Koordinator/Handler</th>
+                    <th>Total Biaya</th>
+                    <th>Status Saat Ini</th>
+                    <th style="width: 250px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.booking_id }}</td>
+                    <td>{{ booking.nama_klien }}</td>
+                    <td>{{ booking.tanggal_booking }}</td>
+                    <td>{{ booking.lokasi_event }}</td> {# Lokasi dari database #}
+                    <td class="staf-cell" title="{{ booking.staf_handlers }}">
+                        {{ booking.staf_handlers }}
+                    </td> 
+                    <td>Rp{{ "{:,.0f}".format(booking.total_biaya | float) }}</td>
+                    <td>
+                        {# Menentukan kelas status #}
+                        {% set status_class = 'status-paid' if 'FULLY PAID' in booking.status.upper() else ('status-partial' if 'PARTIALLY PAID' in booking.status.upper() else 'status-unpaid') %}
+                        <span class="{{ status_class }}">{{ booking.status.upper() }}</span>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            {# Form Update Status #}
+                            <form method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin mengubah status Booking {{ booking.booking_id }}?');">
+                                <input type="hidden" name="action" value="update_status">
+                                <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+                                <select name="new_status">
+                                    <option value="UNPAID" {% if booking.status == 'UNPAID' %}selected{% endif %}>UNPAID</option>
+                                    <option value="PARTIALLY PAID" {% if booking.status == 'PARTIALLY PAID' %}selected{% endif %}>PARTIALLY PAID</option>
+                                    <option value="FULLY PAID" {% if booking.status == 'FULLY PAID' %}selected{% endif %}>FULLY PAID</option>
+                                </select>
+                                <button type="submit" class="btn-update">Update</button>
+                            </form>
+                            
+                            {# Form Delete #}
+                            <form method="POST" style="display: inline;" onsubmit="return confirm('PERINGATAN: Menghapus Booking {{ booking.booking_id }} akan menghapus semua relasinya. Lanjutkan?');">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+                                <button type="submit" class="btn-delete">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

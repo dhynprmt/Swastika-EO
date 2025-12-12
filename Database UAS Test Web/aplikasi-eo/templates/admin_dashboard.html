@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        /* CSS BARU untuk Animasi Zoom In & Fade In */
+        @keyframes zoomInFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { 
+            padding: 40px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            /* APLIKASI ANIMASI: Durasi 0.8 detik, keluar-masuk halus, tetap di state akhir */
+            animation: zoomInFade 0.8s ease-out forwards; 
+        }
+        h2 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-top: 20px; }
+        .status-msg { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 30px; border: 1px solid #c3e6cb;}
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px; }
+        .menu-card { background-color: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: transform 0.2s, box-shadow 0.2s; text-decoration: none; color: #333; }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+        .menu-card h3 { margin-top: 0; color: #007bff; font-size: 1.5em; }
+        .menu-card p { color: #666; font-size: 0.9em; }
+        .menu-card.seed { background-color: #ffedcc; border: 2px solid #ffc107; }
+        .menu-card.booking { background-color: #e0f7ff; border: 2px solid #007bff; }
+        .data-box { margin-top: 40px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); max-height: 500px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #e9ecef; color: #333; font-weight: 600; }
+        .link-menu { background-color: #6c757d; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        .status-paid { color: green; font-weight: bold; }
+        .status-partial { color: orange; font-weight: bold; }
+        .status-unpaid { color: red; font-weight: bold; }
+        .center-text { text-align: center !important; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 24px;">⚙️ Admin Dashboard</h1>
+        <a href="{{ url_for('logout') }}" style="color: #ffdddd; text-decoration: none; font-weight: bold; padding: 8px 15px; border: 1px solid #ffdddd; border-radius: 5px;">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('register_customer') }}" class="link-menu">⬅️ Ke Menu Pendaftaran</a>
+        
+        {% if status_msg %}<p class="status-msg">{{ status_msg }}</p>{% endif %}
+
+        <h2>Akses Data Master & Transaksi</h2>
+
+        <div class="menu-grid">
+            <a href="{{ url_for('seed_data') }}" class="menu-card seed">
+                <h3 class="center-text">Seed Data Awal</h3>
+            </a>
+            <a href="{{ url_for('admin_booking_management') }}" class="menu-card booking">
+                <h3 class="center-text">Manajemen Booking</h3>
+            </a>
+            <a href="{{ url_for('admin_crud_master', table_name='klien') }}" class="menu-card">
+                <h3 class="center-text">Data Klien</h3>
+            </a>
+            <a href="{{ url_for('admin_crud_master', table_name='vendor') }}" class="menu-card">
+                <h3 class="center-text">Data Vendor</h3>
+            </a>
+            <a href="{{ url_for('admin_crud_master', table_name='staf') }}" class="menu-card">
+                <h3 class="center-text">Data Staf</h3>
+            </a>
+            <a href="{{ url_for('admin_crud_master', table_name='package') }}" class="menu-card">
+                <h3 class="center-text">Data Package</h3>
+            </a>
+            <a href="{{ url_for('admin_crud_master', table_name='event') }}" class="menu-card">
+                <h3 class="center-text">Data Event</h3>
+            </a>
+        </div>
+
+        <div class="data-box">
+            <h3>Ringkasan Data Booking Terakhir (5 Baris)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Booking</th>
+                        <th>Klien</th>
+                        <th>Tanggal Event</th>
+                        <th>Status</th>
+                        <th>Total Biaya</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {# Menampilkan hanya 5 baris terakhir sebagai ringkasan #}
+                    {% for booking in bookings[:5] %}
+                    <tr>
+                        <td>{{ booking.booking_id }}</td>
+                        <td>{{ booking.nama_klien }}</td>
+                        <td>{{ booking.tanggal_booking }}</td>
+                        <td>
+                            {% if 'FULLY PAID' in booking.status.upper() or 'LUNAS' in booking.status.upper() %}
+                                <span class="status-paid">{{ booking.status.upper() }}</span>
+                            {% elif 'PARTIALLY PAID' in booking.status.upper() or 'DP' in booking.status.upper() %}
+                                <span class="status-partial">{{ booking.status.upper() }}</span>
+                            {% else %}
+                                <span class="status-unpaid">{{ booking.status.upper() }}</span>
+                            {% endif %}
+                        </td>
+                        <td>Rp{{ "{:,.0f}".format(booking.total_biaya | float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('admin_booking_management') }}" style="display: block; text-align: right; margin-top: 10px; color: #007bff; font-weight: bold;">Lihat Semua Booking & Kelola ➡️</a>
+        </div>
+    </div>
+</body>
+</html>

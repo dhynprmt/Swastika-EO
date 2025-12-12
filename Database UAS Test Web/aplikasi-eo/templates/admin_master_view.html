@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <title>Data Master: {{ table_name }}</title>
+    <style>
+        /* (Gunakan CSS yang sama seperti admin_dashboard untuk konsistensi) */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        h2 { color: #333; margin-top: 0; border-bottom: 1px solid #007bff; padding-bottom: 10px;}
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #e9ecef; color: #333; font-weight: 600; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #f1f8ff; }
+        .back-link { background-color: #6c757d; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; margin-bottom: 20px; display: inline-block; transition: background-color 0.3s; }
+        .back-link:hover { background-color: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 20px;">Data {{ table_name }}</h1>
+        <a href="{{ url_for('logout') }}" style="color: #ffdddd;">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">⬅️ Kembali ke Dashboard</a>
+
+        <table>
+            <thead>
+                <tr>
+                    {% for header in headers %}
+                        <th>{{ header }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                    <tr>
+                        {% for column in item.__dict__.keys() %}
+                            {% if column != '_sa_instance_state' %}
+                                <td>{{ item.__dict__[column] }}</td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

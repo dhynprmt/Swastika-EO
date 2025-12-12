@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <title>CRUD Master: {{ table_name }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        h2 { color: #333; margin-top: 0; border-bottom: 1px solid #007bff; padding-bottom: 10px;}
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #e9ecef; color: #333; font-weight: 600; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #f1f8ff; }
+        .btn-action { padding: 8px 12px; margin: 2px; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s, transform 0.1s; font-size: 14px;}
+        .btn-action:active { transform: scale(0.98); }
+        .btn-edit { background-color: #ffc107; color: white; }
+        .btn-delete { background-color: #dc3545; color: white; }
+        .btn-create { background-color: #28a745; color: white; margin-bottom: 15px; padding: 10px 15px; display: inline-block; text-decoration: none; border-radius: 5px; border: none; }
+        .status-msg { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .error { color: #d9534f; font-weight: bold; padding: 10px; background: #f2dede; border: 1px solid #ebccd1; border-radius: 4px; margin-bottom: 15px; }
+        .back-link { background-color: #6c757d; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; margin-right: 15px; border: none; }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 500px; border-radius: 10px; position: relative; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close:hover, .close:focus { color: #000; text-decoration: none; cursor: pointer; }
+        .modal-content input[type="text"], .modal-content input[type="number"] { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="font-size: 20px;">CRUD Master: {{ table_name }}</h1>
+        <a href="{{ url_for('logout') }}" style="color: #ffdddd; text-decoration: none; font-weight: bold; padding: 8px 15px; border: 1px solid #ffdddd; border-radius: 5px;">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">⬅️ Kembali ke Dashboard</a>
+        
+        {% if status_msg %}<p class="status-msg">{{ status_msg }}</p>{% endif %}
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <button id="openCreateModal" class="btn-create">➕ Tambah {{ table_name }} Baru</button>
+
+        <table>
+            <thead>
+                <tr>
+                    {% for header in headers %}
+                        <th>{{ header }}</th>
+                    {% endfor %}
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                    {% set pk_value = item.__dict__[pk_name] %}
+                    <tr>
+                        {# FIX RECURRING ISSUE: Iterasi menggunakan HEADER untuk memastikan urutan kolom yang benar #}
+                        {% for header in headers %}
+                            {% set col_name = header.lower() %}
+                            <td>
+                                {% set value = item.__dict__[col_name] %}
+                                
+                                {% if col_name == 'vendor_harga' %}
+                                    Rp{{ "{:,.0f}".format(value | float) }}
+                                {% else %}
+                                    {{ value }}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        <td>
+                            <button class="btn-action btn-edit" onclick="openEditModal('{{ pk_value }}')">Edit</button>
+                            
+                            <form method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus data {{ table_name }} {{ pk_value }}? Tindakan ini permanen.');">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="entity_id" value="{{ pk_value }}">
+                                <button type="submit" class="btn-action btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="crudModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle">Tambah Data {{ table_name }}</h3>
+            
+            <form id="crudForm" method="POST">
+                <input type="hidden" name="action" id="actionType" value="create">
+                <input type="hidden" name="entity_id" id="entityIdInput">
+
+                {% for header in headers %}
+                    {% set col_name = header.lower() %}
+                    <div class="form-group">
+                        <label for="{{ col_name }}">{{ header }}:</label>
+                        {% set input_type = 'text' %}
+                        {% if col_name == 'vendor_harga' or col_name == 'package_harga' %}
+                            {% set input_type = 'number' %}
+                        {% endif %}
+                        <input type="{{ input_type }}" id="{{ col_name }}" name="{{ col_name }}" step="{{ '1000000' if input_type == 'number' else 'any' }}" {% if input_type == 'number' %} min="0" {% endif %}>
+                    </div>
+                {% endfor %}
+
+                <button type="submit" name="submit" class="btn-action btn-create" style="width: 100%;">Simpan Data</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const pk_name = "{{ pk_name }}";
+        const data = {{ data_json_safe | tojson | safe }}; 
+        
+        const crudModal = document.getElementById('crudModal');
+        const crudForm = document.getElementById('crudForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const actionTypeInput = document.getElementById('actionType');
+        const entityIdInput = document.getElementById('entityIdInput');
+        const table_name = "{{ table_name }}";
+
+        // Fungsi untuk mengatur properti input Primary Key
+        function setPkInputProperties(pkInput, isEdit, pkValue) {
+             if (table_name === "Klien") {
+                 pkInput.disabled = true; 
+                 pkInput.placeholder = isEdit ? pkValue : "(Otomatis)";
+                 pkInput.value = isEdit ? pkValue : '';
+                 pkInput.required = false;
+                 pkInput.style.backgroundColor = '#f0f0f0';
+             } else {
+                 pkInput.disabled = isEdit; 
+                 pkInput.required = true;
+                 pkInput.style.backgroundColor = isEdit ? '#f0f0f0' : 'white';
+             }
+        }
+
+        function openCreateModal() {
+            modalTitle.innerText = '➕ Tambah Data {{ table_name }} Baru';
+            actionTypeInput.value = 'create';
+            entityIdInput.value = '';
+            crudForm.reset();
+            
+            const pkInput = document.getElementById(pk_name.toLowerCase());
+            if (pkInput) {
+                setPkInputProperties(pkInput, false, ''); 
+            }
+            
+            // Set default number step to 1 for non-price fields
+            crudForm.querySelectorAll('input[type="number"]:not([step])').forEach(input => {
+                input.step = '1';
+            });
+
+            document.getElementById('crudModal').style.display = 'block';
+        }
+
+        function openEditModal(pkValue) {
+            const entity = data.find(item => item[pk_name] === pkValue);
+            
+            if (!entity) {
+                alert("Error: Data tidak ditemukan untuk ID: " + pkValue);
+                return;
+            }
+
+            modalTitle.innerText = '✎ Edit Data ' + pkValue;
+            actionTypeInput.value = 'update';
+            entityIdInput.value = pkValue;
+
+            const pkInput = document.getElementById(pk_name.toLowerCase());
+            if (pkInput) {
+                setPkInputProperties(pkInput, true, pkValue);
+            }
+
+            // Mengisi semua field formulir
+            for (const key in entity) {
+                if (key !== '_sa_instance_state') {
+                     const input = crudForm.querySelector(`[name="${key}"]`);
+                     if (input) {
+                         let value = entity[key] || '';
+                         
+                         // Clean up value if it's a number field (e.g., remove currency formatting)
+                         if (input.type === 'number' && typeof value === 'string') {
+                             value = value.replace(/[Rp,]/g, ''); 
+                         }
+
+                         input.value = value;
+                         input.required = false;
+                     }
+                }
+            }
+            
+            document.getElementById('crudModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            crudModal.style.display = 'none';
+        }
+
+        document.getElementById('openCreateModal').onclick = openCreateModal;
+        document.querySelector('.close').onclick = closeModal;
+
+        window.onclick = function(event) {
+            if (event.target === crudModal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

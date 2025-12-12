@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Dashboard Admin EO Swastika</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .header { background-color: #007bff; color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { margin: 0; font-size: 24px; }
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .menu-bar a { background-color: #00bcd4; color: white; padding: 10px 15px; border-radius: 5px; text-decoration: none; font-weight: bold; margin-right: 10px; transition: background-color 0.3s; }
+        .menu-bar a:hover { background-color: #008c9e; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background-color: #f8f9fa; color: #333; font-weight: 600; }
+        tr:hover { background-color: #f1f8ff; }
+        .status-fully { color: white; background-color: #4CAF50; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .status-partial { color: white; background-color: #ff9800; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .status-unpaid { color: white; background-color: #f44336; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dashboard Admin EO Swastika</h1>
+        <a href="{{ url_for('register_customer') }}" style="color: white; font-weight: bold; text-decoration: none;">+ BUAT BOOKING BARU</a>
+    </div>
+
+    <div class="container">
+        <h2>Akses Data Master & Booking</h2>
+        <div class="menu-bar">
+            <a href="{{ url_for('seed_data_web') }}">📥 Seed Data Awal</a>
+            <a href="{{ url_for('admin_master_view', table_name='klien') }}">👤 Data Klien</a>
+            <a href="{{ url_for('admin_master_view', table_name='vendor') }}">🚚 Data Vendor</a>
+            <a href="{{ url_for('admin_master_view', table_name='staf') }}">👷 Data Staf</a>
+            </div>
+
+        <div class="card" style="margin-top: 30px;">
+            <h3>Ringkasan 10 Booking Terakhir</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Booking</th>
+                        <th>Klien</th>
+                        <th>Tanggal Event</th>
+                        <th>Status</th>
+                        <th>Total Biaya</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.booking_id }}</td>
+                        <td>{{ booking.nama_klien }}</td>
+                        <td>{{ booking.tanggal_booking }}</td>
+                        <td>
+                            {% if booking.status == 'FULLY PAID' %}
+                                <span class="status-fully">Lunas</span>
+                            {% elif booking.status == 'PARTIALLY PAID' %}
+                                <span class="status-partial">DP</span>
+                            {% else %}
+                                <span class="status-unpaid">Belum Bayar</span>
+                            {% endif %}
+                        </td>
+                        <td>Rp{{ "{:,.0f}".format(booking.total_biaya) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
